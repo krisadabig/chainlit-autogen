@@ -223,16 +223,8 @@ async def display_test_cases(test_cases: list):
         formatted_output += "---\n"
 
     await cl.Message(
-        content=f"{formatted_output}\nPlease review. Type feedback to refine, or Approve to export.",
+        content=f"{formatted_output}\nPlease review. Type **'approve'** to export to Excel, **'reject'** to discard, or **reply with feedback** to refine these cases.",
     ).send()
-
-    # Ask User for Approval
-    actions = [
-        cl.Action(name="approve", payload={"value": "approve"}, label="✅ Approve & Generate Excel"),
-        cl.Action(name="reject", payload={"value": "reject"}, label="❌ Reject / Restart")
-    ]
-    
-    await cl.Message(content="Action:", actions=actions).send()
 
 async def process_approval():
     # 5. Generate Excel
@@ -251,16 +243,6 @@ async def process_approval():
         content=f"Successfully generated Zephyr Import file: `{filename}`",
         elements=elements
     ).send()
-
-@cl.action_callback("approve")
-async def on_approve(action: cl.Action):
-    await process_approval()
-    await action.remove()
-
-@cl.action_callback("reject")
-async def on_reject(action: cl.Action):
-    await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
-    await action.remove()
 
 @cl.on_chat_resume
 async def on_chat_resume(thread):
