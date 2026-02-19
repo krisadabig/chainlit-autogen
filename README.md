@@ -46,8 +46,12 @@ A Chainlit-based application that acts as a QA Copilot. It ingests Jira User Sto
     ```ini
     GOOGLE_API_KEY=your_gemini_api_key_here
     CHAINLIT_AUTH_SECRET=your_generated_secret
-    # Generate a secret with: chainlit create-secret
     ```
+    **To generate a secure secret, run:**
+    ```bash
+    chainlit create-secret
+    ```
+    Then paste the output into `.env` as the value for `CHAINLIT_AUTH_SECRET`.
 
 ## Database Setup
 
