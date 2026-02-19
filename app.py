@@ -137,7 +137,7 @@ async def start():
 async def on_chat_resume(thread):
     print(f"--- on_chat_resume triggered for thread {thread['id']} ---")
     
-    metadata = thread.get("metadata", {})
+    metadata = thread.get("metadata") or {}
     test_cases = metadata.get("generated_test_cases")
     
     if test_cases:
