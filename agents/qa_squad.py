@@ -159,9 +159,59 @@ class QASquad:
             
             return self._parse_json_response(last_msg)
             
-        except Exception as e:
             print(f"Refinement Error: {e}")
             return current_test_cases
+
+    async def is_relevant_input(self, user_input: str) -> bool:
+        """
+        Checks if the user input is relevant to the QA context.
+        """
+        prompt = f"""
+        User Input: "{user_input}"
+        
+        Context: You are a QA Copilot assisting with software testing and test case generation.
+        
+        Task: 
+        Determine if the User Input is relevant to:
+        1. Software Testing / QA
+        2. The specific test cases being discussed
+        3. The User Story or Requirements
+        4. Valid commands (approve, reject) or feedback on the output
+        
+        If the input is completely unrelated (e.g. "What is the capital of France?", "Write a poem"), answer NO.
+        If it is even remotely related or a valid conversational follow-up, answer YES.
+        
+        Output: ONLY "YES" or "NO".
+        """
+        
+        try:
+            # We can use a simpler/cheaper model configuration if available, 
+            # but for now reusing the existing one is fine for PoC.
+            # Using a temporary agent for this classification
+            classifier = autogen.AssistantAgent(
+                name="Classifier",
+                llm_config=llm_config,
+                system_message="You are a classifier. Output ONLY 'YES' or 'NO'."
+            )
+            
+            user_proxy = autogen.UserProxyAgent(
+                name="User_Proxy_Classifier",
+                human_input_mode="NEVER",
+                max_consecutive_auto_reply=0,
+                code_execution_config=False
+            )
+            
+            user_proxy.initiate_chat(classifier, message=prompt)
+            last_msg = user_proxy.last_message()["content"].strip().upper()
+            
+            print(f"Guardrail Check: '{user_input}' -> {last_msg}")
+            
+            return "YES" in last_msg
+            
+        except Exception as e:
+            print(f"Guardrail Error: {e}")
+            # Fail safe: Allow input if check fails
+            return True
 
     def _parse_json_response(self, response_text: str) -> list:
         try:

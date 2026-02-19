@@ -175,11 +175,18 @@ async def on_message(message: cl.Message):
         return
 
 
-    # Check if we have test cases to refine
     current_test_cases = cl.user_session.get("generated_test_cases")
     
     if not current_test_cases:
         await cl.Message(content="Please upload a User Story (XML) first.").send()
+        return
+
+    # Guardrail Check
+    is_relevant = await qa_squad.is_relevant_input(content)
+    if not is_relevant:
+        await cl.Message(
+            content="⚠️ **I am a QA Copilot.**\n\nI can only help you with software testing, test cases, and requirements. Please keep the conversation focused on the current user story."
+        ).send()
         return
 
     # Treat message as feedback
