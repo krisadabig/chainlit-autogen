@@ -168,11 +168,9 @@ async def on_message(message: cl.Message):
     
     # Check for commands
     if content == "approve":
-        await cl_data.delete_step(message.id)
         await process_approval()
         return
     elif content == "reject":
-        await cl_data.delete_step(message.id)
         await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
         return
     content = message.content.strip().lower()
