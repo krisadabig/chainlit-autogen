@@ -1,5 +1,6 @@
 import chainlit as cl
 import os
+import json
 from chainlit.data.sql_alchemy import SQLAlchemyDataLayer
 from chainlit.data.storage_clients.base import BaseStorageClient
 from chainlit.types import AskFileResponse
@@ -137,24 +138,53 @@ async def start():
 async def on_chat_resume(thread):
     print(f"--- on_chat_resume triggered for thread {thread['id']} ---")
     
-    metadata = thread.get("metadata") or {}
+    metadata = thread.get("metadata")
+    if isinstance(metadata, str):
+        try:
+            metadata = json.loads(metadata)
+        except:
+            metadata = {}
+    
+    metadata = metadata or {}
     test_cases = metadata.get("generated_test_cases")
     
     if test_cases:
         cl.user_session.set("generated_test_cases", test_cases)
         print("Restored test_cases from metadata.")
         
-        # Re-send actions
-        actions = [
-            cl.Action(name="approve", payload={"value": "approve"}, label="✅ Approve & Generate Excel"),
-            cl.Action(name="reject", payload={"value": "reject"}, label="❌ Reject / Restart")
-        ]
-        await cl.Message(content="Session Resumed. Previous context restored. Action:", actions=actions).send()
+        # Simple text prompt instead of complex actions
+        msg = await cl.Message(
+            content="**Session Resumed.**\n\nContext restored. You can:\n- Type **'approve'** to generate the Excel file.\n- Type **'reject'** to start over.\n- Or continue chatting to refine the test cases."
+        ).send()
+        
+        # Make it transient (remove from DB, keep in UI)
+        await cl_data.delete_step(msg.id)
     else:
         print("No test_cases found in metadata.")
 
 @cl.on_message
 async def on_message(message: cl.Message):
+    content = message.content.strip().lower()
+    
+    # Check for commands
+    if content == "approve":
+        await cl_data.delete_step(message.id)
+        await process_approval()
+        return
+    elif content == "reject":
+        await cl_data.delete_step(message.id)
+        await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
+        return
+    content = message.content.strip().lower()
+    
+    # Check for commands
+    if content == "approve":
+        await process_approval()
+        return
+    elif content == "reject":
+        await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
+        return
+
     # Check if we have test cases to refine
     current_test_cases = cl.user_session.get("generated_test_cases")
     
@@ -206,8 +236,7 @@ async def display_test_cases(test_cases: list):
     
     await cl.Message(content="Action:", actions=actions).send()
 
-@cl.action_callback("approve")
-async def on_approve(action: cl.Action):
+async def process_approval():
     # 5. Generate Excel
     test_cases = cl.user_session.get("generated_test_cases")
     if not test_cases:
@@ -224,10 +253,10 @@ async def on_approve(action: cl.Action):
         content=f"Successfully generated Zephyr Import file: `{filename}`",
         elements=elements
     ).send()
-    
-    # Remove action buttons
-    await action.remove()
 
+@cl.action_callback("approve")
+async def on_approve(action: cl.Action):
+    await process_approval()
     await action.remove()
 
 @cl.action_callback("reject")
@@ -235,4 +264,27 @@ async def on_reject(action: cl.Action):
     await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
     await action.remove()
 
-
+@cl.on_chat_resume
+async def on_chat_resume(thread):
+    print(f"--- on_chat_resume triggered for thread {thread['id']} ---")
+    
+    metadata = thread.get("metadata")
+    if isinstance(metadata, str):
+        try:
+            metadata = json.loads(metadata)
+        except:
+            metadata = {}
+    
+    metadata = metadata or {}
+    test_cases = metadata.get("generated_test_cases")
+    
+    if test_cases:
+        cl.user_session.set("generated_test_cases", test_cases)
+        print("Restored test_cases from metadata.")
+        
+        # Simple text prompt instead of complex actions
+        await cl.Message(
+            content="**Session Resumed.**\n\nContext restored. You can:\n- Type **'approve'** to generate the Excel file.\n- Type **'reject'** to start over.\n- Or continue chatting to refine the test cases."
+        ).send()
+    else:
+        print("No test_cases found in metadata.")
