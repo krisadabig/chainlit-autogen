@@ -159,6 +159,7 @@ class QASquad:
             
             return self._parse_json_response(last_msg)
             
+        except Exception as e:
             print(f"Refinement Error: {e}")
             return current_test_cases
 
