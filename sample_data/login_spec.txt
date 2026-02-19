@@ -1,0 +1,1 @@
+User login process involves entering username and password. If password fails 3 times, account is locked.

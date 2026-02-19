@@ -1,0 +1,18 @@
+<rss version="0.92" >
+<channel>
+    <item>
+        <title>US-101: Implement Login Page</title>
+        <link>http://jira.example.com/browse/US-101</link>
+        <description>
+            &lt;p&gt;As a user, I want to log in so that I can access my dashboard.&lt;/p&gt;
+            &lt;p&gt;Acceptance Criteria:&lt;/p&gt;
+            &lt;ul&gt;
+                &lt;li&gt;Verify that user can login with valid credentials.&lt;/li&gt;
+                &lt;li&gt;Verify that error message is shown for invalid credentials.&lt;/li&gt;
+                &lt;li&gt;Verify that account is locked after 3 failed attempts.&lt;/li&gt;
+            &lt;/ul&gt;
+        </description>
+        <priority>High</priority>
+    </item>
+</channel>
+</rss>

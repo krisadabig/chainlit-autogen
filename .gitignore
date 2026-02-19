@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git
+.mypy_cache
+.pytest_cache
+.hypothes-is
+
+# Chainlit
+.chainlit/
+chainlit.db
+chainlit.md
+
+# Application Data
+storage/
+files/
+.chroma/
+chroma_db/
+
+# Environment Variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Agent
+.agent/
+.gemini/
+
+# Output
+output/
+verification_output/
+
+specs/*
+!specs/.gitkeep

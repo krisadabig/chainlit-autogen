@@ -1,0 +1,11 @@
+chainlit
+pyautogen
+chromadb
+pandas
+openpyxl
+google-generativeai
+python-docx
+sqlalchemy
+aiofiles
+aiosqlite
+greenlet
