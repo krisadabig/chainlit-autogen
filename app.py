@@ -173,15 +173,7 @@ async def on_message(message: cl.Message):
     elif content == "reject":
         await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
         return
-    content = message.content.strip().lower()
-    
-    # Check for commands
-    if content == "approve":
-        await process_approval()
-        return
-    elif content == "reject":
-        await cl.Message(content="Generation rejected. Please restart the session (refresh page) to start over.").send()
-        return
+
 
     # Check if we have test cases to refine
     current_test_cases = cl.user_session.get("generated_test_cases")

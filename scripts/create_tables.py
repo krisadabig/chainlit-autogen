@@ -18,7 +18,7 @@ def create_tables():
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS threads (
         "id" TEXT PRIMARY KEY,
-        "createdAt" TEXT NOT NULL,
+        "createdAt" TEXT,
         "name" TEXT,
         "userId" TEXT,
         "userIdentifier" TEXT,
